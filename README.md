@@ -7,6 +7,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Version](https://img.shields.io/badge/Skill-v4.5-blue.svg)](./skills/pptx-taste-craft/SKILL.md)
 [![Tests](https://img.shields.io/badge/Regression%20Tests-53%20Passing-brightgreen.svg)](./skills/pptx-taste-craft/scripts/test_regression.py)
+[![Bilibili Promo](https://img.shields.io/badge/Bilibili-Watch%20Promo%20Video-FB7299?logo=bilibili&logoColor=white)](https://www.bilibili.com/video/BV1H1UNzZEoS)
+
+> **🎬 宣传动画演示（60s Launch Promo）：** [点击前往 B 站观看 (`BV1H1UNzZEoS`)](https://www.bilibili.com/video/BV1H1UNzZEoS)
 
 ---
 
