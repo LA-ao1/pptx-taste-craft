@@ -724,15 +724,8 @@ class TestStyledFrame(_TmpCase):
         for pid in presets:
             info = sas.resolve_preset_assets(pid)
             self.assertIsNotNone(info["style_ref"], f"missing style_ref for {pid}")
-            self.assertIsNotNone(info["asset_sheet"], f"missing asset_sheet for {pid}")
+            self.assertEqual(len(info["icons"]), 9, f"expected 9 SVG icons for {pid}")
             self.assertEqual(len(info["text_frames"]), 6, f"expected 6 SVG frames for {pid}")
-
-        out = self.path("sliced_icon.png")
-        sas.extract_sheet_icon("handdrawn_notebook", 1, out)
-        with Image.open(out) as im:
-            self.assertEqual(im.mode, "RGBA")
-            self.assertGreater(im.size[0], 100)
-            self.assertGreater(im.size[1], 100)
 
     def test_add_svg_frame_stretches_and_lints_clean(self):
         import xml.etree.ElementTree as ET

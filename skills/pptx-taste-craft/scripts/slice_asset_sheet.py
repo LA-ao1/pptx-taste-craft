@@ -30,9 +30,8 @@ ICONS_DIR = os.path.join(STYLE_LIBRARY_DIR, "icons")
 
 
 def resolve_preset_assets(preset_id):
-    """Return dict with absolute paths to style_ref, asset_sheet, 9 SVG icons, and 6 SVG text_frames."""
+    """Return dict with absolute paths to style_ref, 9 SVG icons, and 6 SVG text_frames."""
     ref_p = os.path.join(STYLE_REFS_DIR, f"{preset_id}.jpg")
-    sheet_p = os.path.join(ASSET_SHEETS_DIR, f"{preset_id}.jpg")
     frames_dir = os.path.join(TEXT_FRAMES_DIR, preset_id)
     icons_dir = os.path.join(ICONS_DIR, preset_id)
     frames = []
@@ -51,7 +50,6 @@ def resolve_preset_assets(preset_id):
         )
     return {
         "style_ref": ref_p if os.path.isfile(ref_p) else None,
-        "asset_sheet": sheet_p if os.path.isfile(sheet_p) else None,
         "icons": icons,
         "text_frames": frames,
     }
