@@ -72,4 +72,4 @@ fonts ("将字体嵌入文件") or receive a companion PDF. For serif/editorial 
 ## 5. QA checklist
 
 - **Gate A (static lint):** `0 error(s)`, box-count / copy-density / visual-pacing warnings reviewed, mode floors and speaker notes present.
-- **Gate B (visual audit):** contact sheets inspected first (`<= 4` images/turn) plus cover/closing/flagged pages at full res; consecutive pages differ in signature; ornament restrained; no orphan characters.
+- **Gate B (visual audit):** contact sheets inspected first (`<= 4` images/turn) plus cover/closing/flagged pages at full res; deck-wide background surface and texture unified across all slides; consecutive pages differ in signature; ornament restrained; no orphan characters.

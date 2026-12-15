@@ -370,6 +370,49 @@ def _lint_chart(shape, tag, z, l, t, r, b, sw, sh, min_pt_floor, errors, warning
         pass
 
 
+def _detect_slide_surface_polarity(slide, sw, sh):
+    """Classify a slide's effective background surface as 'dark' or 'light'."""
+    def _luma(r, g, b):
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+
+    # 1. Bottom-most full-bleed picture or solid backdrop rect (>=85% slide area)
+    for _, shape, l, t, w, h in _iter_shapes_with_z(slide.shapes):
+        if w < sw * 0.85 or h < sh * 0.85:
+            continue
+        if (shape.name or "").strip().lower() == "scrim":
+            continue
+        if shape.shape_type == MSO_SHAPE_TYPE.PICTURE:
+            try:
+                with Image.open(io.BytesIO(shape.image.blob)) as im:
+                    rgb = im.convert("RGB").resize((32, 18))
+                    raw = rgb.tobytes()
+                    n_px = max(len(raw) // 3, 1)
+                    avg_l = sum(
+                        _luma(raw[i], raw[i + 1], raw[i + 2])
+                        for i in range(0, len(raw), 3)
+                    ) / n_px
+                    return "dark" if avg_l < 0.40 else "light"
+            except Exception:
+                pass
+        else:
+            try:
+                if shape.fill.type == 1 and shape.fill.fore_color and shape.fill.fore_color.rgb:
+                    c = shape.fill.fore_color.rgb
+                    return "dark" if _luma(c[0], c[1], c[2]) < 0.40 else "light"
+            except Exception:
+                pass
+
+    # 2. Native slide background solid fill
+    try:
+        bg_fill = slide.background.fill
+        if bg_fill.type == 1 and bg_fill.fore_color and bg_fill.fore_color.rgb:
+            c = bg_fill.fore_color.rgb
+            return "dark" if _luma(c[0], c[1], c[2]) < 0.40 else "light"
+    except Exception:
+        pass
+    return "light"
+
+
 def lint_presentation(pptx_path, mode="reading", check_alt_text=False, strict_boxes=False,
                       return_messages=False):
     prs = Presentation(pptx_path)
@@ -390,10 +433,12 @@ def lint_presentation(pptx_path, mode="reading", check_alt_text=False, strict_bo
     warnings = []
     slide_box_counts = []
     slide_text_only_flags = []
+    slide_surface_polarities = []
     box_target = errors if strict_boxes else warnings
 
     for s_idx, slide in enumerate(prs.slides, 1):
         tag = f"Slide {s_idx:02d}"
+        slide_surface_polarities.append(_detect_slide_surface_polarity(slide, sw, sh))
         text_boxes = []     # (z, el, et, er, eb, snippet)
         text_box_meta = []  # (z, l, t, r, b, et, eb, est_h_pt, avail_h_pt, snippet)
         pictures = []       # (z, l, t, r, b, alt_or_idx)
@@ -678,6 +723,17 @@ def lint_presentation(pptx_path, mode="reading", check_alt_text=False, strict_bo
         warnings.append(
             f"[Deck] {len(slide_text_only_flags) - to_start + 1} consecutive text-only content slides "
             f"(Slides {to_start:02d}-{len(slide_text_only_flags):02d}); interleave an RGBA visual, styled frame, diagram, chart, or table."
+        )
+
+    # Deck-wide background surface consistency check
+    dark_slides = [i for i, p in enumerate(slide_surface_polarities, 1) if p == "dark"]
+    light_slides = [i for i, p in enumerate(slide_surface_polarities, 1) if p == "light"]
+    if dark_slides and light_slides:
+        d_str = ",".join(f"{i:02d}" for i in dark_slides)
+        l_str = ",".join(f"{i:02d}" for i in light_slides)
+        warnings.append(
+            f"[Deck] Mixed background surfaces detected (dark: Slides {d_str}; light: Slides {l_str}); "
+            f"keep one unified background surface and texture across the entire deck."
         )
 
     total_boxes = sum(slide_box_counts)

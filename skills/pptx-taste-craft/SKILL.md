@@ -19,10 +19,10 @@ Two rule tiers — keep them distinct:
 Exact tokens, palettes, copy budgets, and font portability live in [references/taste-design-system.md](./references/taste-design-system.md) and `slide_kit.TOKENS`.
 
 1. **Thesis-first composition.** Derive every page's geometry from its own single thesis; split any slide carrying two theses. Give consecutive pages distinct structural signatures.
-2. **Color & contrast.** Pick **1** WCAG-verified palette from `slide_kit.PALETTES`; reserve `SEMANTIC_PAIRS` for 3–4 parallel categories.
+2. **Color, contrast & unified background.** Pick **1** WCAG-verified palette from `slide_kit.PALETTES` and lock **1** deck-wide background surface (light or dark, matching the preset/brief) and cohesive texture across every slide (cover, content, dividers, and closing); reserve `SEMANTIC_PAIRS` for 3–4 parallel categories.
 3. **Mode-locked scale & copy.** Honor the chosen `presenting` / `reading` type floors and copy budgets; move extended narrative into `sk.add_notes(...)` rather than shrinking below the floor.
 4. **Restrained ornament & data honesty.** Include eyebrows, badges, pills, icons, or section numbers only when they carry navigation or semantic grouping. Ground charts in real quantitative data and express qualitative trends via timelines, split layouts, or display type; reserve tables for ≥ 4 items or multi-attribute matrices (max 1–2 per deck unless data-heavy) and use typographic/split layouts for 2–3 item comparisons.
-5. **Safe zone & brief unity.** Keep body text inside `TOKENS["text_safe_margin_x_in"]` (artwork/accent bars may bleed to `0.0 in`) and unify varied layouts through one brief (grid, spacing unit, one recurring motif).
+5. **Safe zone & brief unity.** Keep body text inside `TOKENS["text_safe_margin_x_in"]` (artwork/accent bars may bleed to `0.0 in`) and unify varied layouts through one brief (locked background surface & texture, grid, spacing unit, one recurring motif).
 
 ## Routes
 
@@ -41,10 +41,10 @@ python "<SKILL_DIR>/scripts/check_env.py"
 Ask once for anything unspecified:
 - **Mode:** live projection (`presenting`) vs shareable document (`reading`)
 - **Style & length:** propose 2–3 presets from [references/nano-banana-assets.md](./references/nano-banana-assets.md) (or accept a custom style / reference image) and target page count
-- **Visuals (3 tiers):** `built-in library + Nano Banana 3` \| `built-in offline library only` (84 SVG frames + 126 SVG icons + native charts) \| `pure typography & native charts`
+- **Visuals (3 tiers):** `built-in library + Nano Banana 3` \| `built-in offline library only` (14 16:9 backdrops + 84 SVG frames + 126 SVG icons + native charts) \| `pure typography & native charts`
 
 ### Phase 2 — Design Brief & Page Plan
-Lock an internal brief **before** any slide code: **Grid**, **Type scale** (3–4 sizes), **Spacing unit**, **One motif**, **Color roles**, **Visual tier** (`restrained` / `balanced` default / `rich`), **Data & table budget** (per Contract #4), and **Page rhythm** (light ↔ dark, dense ↔ breathing, `<= 2` consecutive text-only content slides in `balanced`/`rich`).
+Lock an internal brief **before** any slide code: **Grid**, **Type scale** (3–4 sizes), **Spacing unit**, **One motif**, **Color roles & unified background** (one locked light/dark surface and cohesive texture across every slide), **Visual tier** (`restrained` / `balanced` default / `rich`), **Data & table budget** (per Contract #4), and **Page rhythm** (dense ↔ breathing, full-bleed ↔ structured, `<= 2` consecutive text-only content slides in `balanced`/`rich` — create rhythm via composition and density rather than flipping background polarity).
 
 Write a one-line plan per slide:
 ```text
@@ -56,7 +56,8 @@ For full-bleed slides (`cover` / `divider` / `thesis`), add `safe:<left55|right5
 
 ### Phase 3 — Assets & Charts
 - **Charts:** use `sk.add_native_chart(...)` for standard series; reserve 300-DPI transparent Matplotlib PNGs (static `.ttf/.ttc` fonts) for complex diagrams (polar, dual-axis, maps).
-- **Built-in 14-style SVG library:**
+- **Built-in 14-style library (`assets/style_library/`):**
+  - **14 generic 16:9 backdrops (`assets/style_library/backdrops/<preset>.jpg`):** ready-to-use, text-free 1920×1080 surface backdrops (with provenance in `SOURCES.json`) for deck-wide background unity; place via `bg = sk.add_picture_cover(s, backdrop_path, 0.0, 0.0, 13.333, 7.5, to_back=True)` + `sk.add_scrim(..., opacity="auto", after_shape=bg, ...)`.
   - **84 SVG text frames (`assets/style_library/text_frames/<preset>/`):** place via `il, it, iw, ih = sk.add_svg_frame(s, svg_path, x, y, w, h, stretch=True, backdrop_color=pal.card)` and put native text inside `(il, it, iw, ih)`.
   - **126 SVG icons (`assets/style_library/icons/<preset>/icon_01..09.svg`):** place via `sk.add_svg_icon(s, svg_path, x, y, size=0.48, color=pal.primary)` as native recolorable DrawingML shapes.
 - **Custom SVG diagrams:** compile `<rect>`, `<circle>`, `<path>`, `<text>` into native DrawingML shapes and editable textboxes via `sk.add_svg_diagram(s, svg_source, l, t, w, h, palette=pal)`.
@@ -92,7 +93,7 @@ python "<SKILL_DIR>/scripts/lint_pptx.py" "path/to/deck.pptx" --strict --strict-
 python "<SKILL_DIR>/scripts/export_slides.py" "path/to/deck.pptx" "path/to/preview" --width 1600 --contact-sheet 3x2
 ```
 Inspect rendered PNGs via `read_file` (≤ 8 pages: `slide_XX.png` in batches ≤ 4; > 8 pages: contact sheets first, then full-res for cover, closing, and flagged pages).
-**Done when:** every page satisfies its brief job with zero visual defects (fix in one pass, re-lint, re-export).
+**Done when:** every page satisfies its brief job, maintains one unified background style across the deck, and has zero visual defects (fix in one pass, re-lint, re-export).
 
 ### Phase 7 — Deliver
 Report the `.pptx` path, page count, key brief choices, and font-embedding caveat if any non-OS font was used ([references/taste-design-system.md](./references/taste-design-system.md) §4).

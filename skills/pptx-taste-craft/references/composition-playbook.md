@@ -65,7 +65,7 @@ Three voices per page, no more:
 - Pick **one motif** (a hairline, a seal, a corner bracket, a coloured tick) and
   reuse it by page-role. Recurrence is what makes separately-designed pages belong
   together.
-- Plan the **rhythm**: alternate dense and breathing pages, light and dark pages.
+- Plan the **rhythm**: alternate dense and breathing pages, full-bleed and structured compositions, while keeping **one unified background surface and texture** across the entire deck.
   Three dense pages in a row exhaust the audience; three airy pages bore them.
 - Vary the page *shape*: full-width, split, off-centre, full-bleed. If two
   consecutive pages have the same silhouette, change one.
@@ -96,7 +96,7 @@ accomplish and the moves available — not where to put anything.
   the comparison genuinely needs them.
 - **Catalogue** — many similar items. Establish one repeated cell geometry, then
   let image/typography carry the difference. Watch box count.
-- **Close** — mirror the opening. One line, generous space, dark or calm.
+- **Close** — mirror the opening on the same unified deck background. One line, generous space, calm.
 
 ## 8. Common failure modes
 
