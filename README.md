@@ -1,12 +1,12 @@
 # PPTX Taste Craft (`v4.5`)
 
-> **Natively editable, design-grade PowerPoint (`.pptx`) Agent Skill — built from scratch with Python primitives, 14 curated visual styles, 126 built-in transparent RGBA icons, WCAG AA contrast guardrails, and Nano Banana 3 visual asset integration.**
+> **Natively editable, design-grade PowerPoint (`.pptx`) Agent Skill — built from scratch with Python primitives, 14 curated visual styles, 126 built-in transparent RGBA icons, 84 vector SVG text frames, WCAG AA contrast guardrails, and Nano Banana 3 visual asset integration.**
 >
-> **高审美原生可编辑 `.pptx` Agent 技能库**：所有文字、表格、图表均保持 100% 原生可编辑，内置 **14 套视觉风格参考图 + 126 枚本地秒切透明图标**、WCAG AA 自动对比度遮罩、静态版式质检（Lint）与视觉审查双门禁。
+> **高审美原生可编辑 `.pptx` Agent 技能库**：所有文字、表格、图表均保持 100% 原生可编辑，内置 **14 套视觉风格参考图 + 126 枚本地秒切透明图标 + 84 个透明镂空矢量 `.svg` 文字边框**、WCAG AA 自动对比度遮罩、静态版式质检（Lint）与视觉审查双门禁。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Version](https://img.shields.io/badge/Skill-v4.5-blue.svg)](./skills/pptx-taste-craft/SKILL.md)
-[![Tests](https://img.shields.io/badge/Regression%20Tests-53%20Passing-brightgreen.svg)](./skills/pptx-taste-craft/scripts/test_regression.py)
+[![Tests](https://img.shields.io/badge/Regression%20Tests-54%20Passing-brightgreen.svg)](./skills/pptx-taste-craft/scripts/test_regression.py)
 [![Bilibili Promo](https://img.shields.io/badge/Bilibili-Watch%20Promo%20Video-FB7299?logo=bilibili&logoColor=white)](https://www.bilibili.com/video/BV1H1UNzZEoS)
 
 > **🎬 宣传动画演示（60s Launch Promo）：** [点击前往 B 站观看 (`BV1H1UNzZEoS`)](https://www.bilibili.com/video/BV1H1UNzZEoS)
@@ -18,9 +18,9 @@
 AI-generated presentations usually fall into two extremes: **ugly rigid templates** or **pretty but 100% uneditable flat images**. `pptx-taste-craft` bridges both worlds:
 
 1. **100% Native Editability（全原生可编辑）**：Every headline, body paragraph, table (`add_table`), and chart (`add_native_chart`) is a genuine PowerPoint/WPS native object with clean CJK + Latin `<a:ea>` font binding.
-2. **14 Built-in Style References + 126 Ready-to-Slice RGBA Icons（自带 14 套画风库 + 126 枚透明图标）**：
-   - Every preset ships with a 16:9 visual reference card (`style_refs/`) and a text-free 3×3 icon sheet (`asset_sheets/`).
-   - `scripts/slice_asset_sheet.py` extracts any cell (`1..9`) into a feathered transparent RGBA PNG locally in `< 0.2s` (works on both light and dark sheets while preserving enclosed white interiors).
+2. **14 Built-in Style References + 126 RGBA Icons + 84 Vector SVG Text Frames（自带 14 套画风库 + 126 枚图标 + 84 个矢量边框）**：
+   - Every preset ships with a 16:9 visual reference card (`style_refs/`), a text-free 3×3 icon sheet (`asset_sheets/`), and **6 transparent hollow vector `.svg` text frames** (`text_frames/<preset>/`).
+   - `sk.add_svg_frame(...)` stretches any `.svg` text frame cleanly to match your slide layout with zero pixelation and fills native editable text inside; `scripts/slice_asset_sheet.py` slices any icon (`1..9`) into transparent RGBA PNG in `< 0.2s`.
 3. **Deterministic Readability & Aesthetics Guardrails（确定性防翻车门禁）**：
    - **Auto WCAG AA Scrim (`add_scrim`)**：Samples the actual backdrop pixels behind your text box and computes the minimum scrim opacity needed to guarantee `>= 4.5:1` contrast.
    - **Hollow Styled Frames (`add_styled_frame`)**：Auto-detects the transparent interior hole of decorative RGBA frames, places a native card fill behind it, and keeps text 100% editable inside.

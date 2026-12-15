@@ -118,6 +118,7 @@ hand-composed columns cannot drift past the frame.
 | `add_table(slide, headers, rows, l, t, w, h=None, palette=None, col_widths=None, mode=None, header_pt=None, cell_pt=None, zebra=True, first_col_bold=True, dark=False)` | Editable native table styled to the palette (No-Style-No-Grid + explicit cell fills), with per-cell CJK+LATIN fonts. Header defaults 17.5 pt presenting / 11.5 pt reading, body 16 / 10.8; `col_widths` must sum to `w`; `dark=True` uses the palette's dark surfaces on a dark page |
 
 `chart_type`: `"line" | "column" | "bar"`. `series_list`: `[(name, [values]), ...]`.
+`add_svg_frame(slide, svg_path, box_l, box_t, box_w, box_h, stretch=True, dpi=240, inset=None, inset_ratio=(0.08,0.08,0.08,0.08), auto_inner=True, backdrop_color=None, alt_text="")`: renders any built-in `.svg` text frame stretched cleanly to `(box_w, box_h)` and returns `(inner_l, inner_t, inner_w, inner_h)` for native text.
 Native charts stay fully editable in PowerPoint/WPS; prefer them over PNG charts.
 
 ---

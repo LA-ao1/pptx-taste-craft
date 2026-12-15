@@ -725,6 +725,7 @@ class TestStyledFrame(_TmpCase):
             info = sas.resolve_preset_assets(pid)
             self.assertIsNotNone(info["style_ref"], f"missing style_ref for {pid}")
             self.assertIsNotNone(info["asset_sheet"], f"missing asset_sheet for {pid}")
+            self.assertEqual(len(info["text_frames"]), 6, f"expected 6 SVG frames for {pid}")
 
         out = self.path("sliced_icon.png")
         sas.extract_sheet_icon("handdrawn_notebook", 1, out)
@@ -732,6 +733,27 @@ class TestStyledFrame(_TmpCase):
             self.assertEqual(im.mode, "RGBA")
             self.assertGreater(im.size[0], 100)
             self.assertGreater(im.size[1], 100)
+
+    def test_add_svg_frame_stretches_and_lints_clean(self):
+        import xml.etree.ElementTree as ET
+        import slice_asset_sheet as sas
+
+        svg_p = sas.resolve_preset_assets("oriental_ink")["text_frames"][0]
+        root = ET.parse(svg_p).getroot()
+        self.assertIn("viewBox", root.attrib)
+
+        pal = sk.get_palette("chinese_editorial")
+        prs = sk.new_presentation(palette=pal, mode="presenting")
+        s = sk.add_slide(prs, use_title_layout=False)
+        sk.set_slide_bg(s, pal.canvas)
+        il, it, iw, ih = sk.add_svg_frame(s, svg_p, 1.0, 1.5, 6.2, 2.8, stretch=True, backdrop_color=pal.card)
+        sk.add_textbox(s, il, it, iw, ih, "SVG 矢量边框自主拉伸 + 原生可编辑中文",
+                       font_name=pal.font_body, size_pt=18, color=pal.ink_body, palette=pal)
+        sk.add_notes(s, "备注")
+        out = self.path("svg_frame_deck.pptx")
+        prs.save(out)
+        errs, _ = lp.lint_presentation(out, mode="presenting", strict_boxes=True, return_messages=True)
+        self.assertEqual(errs, [], f"expected 0 lint errors, got: {errs}")
 
 
 if __name__ == "__main__":

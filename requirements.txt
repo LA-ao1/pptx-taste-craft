@@ -3,5 +3,6 @@ Pillow>=10.0.0
 numpy>=1.26.0
 matplotlib>=3.8.0
 lxml>=5.0.0
+PyMuPDF>=1.24.0
 # Optional (Windows PowerPoint/WPS COM slide rendering):
 # pywin32>=306

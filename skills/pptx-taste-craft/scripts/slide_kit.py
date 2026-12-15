@@ -932,6 +932,49 @@ def add_styled_frame(slide, img_path, box_l, box_t, box_w, box_h,
     return (inner_l, inner_t, inner_w, inner_h)
 
 
+def add_svg_frame(slide, svg_path, box_l, box_t, box_w, box_h,
+                  stretch=True, dpi=240, inset=None, inset_ratio=(0.08, 0.08, 0.08, 0.08),
+                  auto_inner=True, backdrop_color=None, alt_text=""):
+    """Render a vector `.svg` text frame to match `(box_w, box_h)` and place it as a styled frame.
+
+    When `stretch=True` (default), the SVG is rasterized at the exact target aspect
+    ratio `(box_w, box_h)` so it adapts freely to any slide layout without pixelation
+    or aspect-distortion lint errors. Returns `(inner_l, inner_t, inner_w, inner_h)`
+    for placing native editable text inside.
+    """
+    import os
+    import tempfile
+    try:
+        import pymupdf as _fitz
+    except ImportError:
+        import fitz as _fitz
+
+    target_w = max(64, int(round(box_w * dpi)))
+    target_h = max(64, int(round(box_h * dpi)))
+    doc = _fitz.open(svg_path)
+    try:
+        page = doc[0]
+        rect = page.rect
+        sx = target_w / max(rect.width, 1.0)
+        sy = target_h / max(rect.height, 1.0)
+        if not stretch:
+            s = min(sx, sy)
+            sx = sy = s
+        pix = page.get_pixmap(matrix=_fitz.Matrix(sx, sy), alpha=True)
+        img = Image.frombytes("RGBA", [pix.width, pix.height], pix.samples)
+    finally:
+        doc.close()
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp_png = os.path.join(td, "svg_frame.png")
+        img.save(tmp_png, format="PNG")
+        return add_styled_frame(
+            slide, tmp_png, box_l, box_t, box_w, box_h,
+            inset=inset, inset_ratio=inset_ratio, auto_inner=auto_inner,
+            backdrop_color=backdrop_color, max_aspect_diff=None, alt_text=alt_text,
+        )
+
+
 def _make_no_fill_spPr():
     spPr = OxmlElement("c:spPr")
     spPr.append(OxmlElement("a:noFill"))

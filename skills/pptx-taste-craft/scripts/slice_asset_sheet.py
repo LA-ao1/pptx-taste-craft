@@ -25,15 +25,25 @@ SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STYLE_LIBRARY_DIR = os.path.join(SKILL_ROOT, "assets", "style_library")
 ASSET_SHEETS_DIR = os.path.join(STYLE_LIBRARY_DIR, "asset_sheets")
 STYLE_REFS_DIR = os.path.join(STYLE_LIBRARY_DIR, "style_refs")
+TEXT_FRAMES_DIR = os.path.join(STYLE_LIBRARY_DIR, "text_frames")
 
 
 def resolve_preset_assets(preset_id):
-    """Return dict with absolute paths to style_ref and asset_sheet for a preset (or None if missing)."""
+    """Return dict with absolute paths to style_ref, asset_sheet, and 6 SVG text_frames."""
     ref_p = os.path.join(STYLE_REFS_DIR, f"{preset_id}.jpg")
     sheet_p = os.path.join(ASSET_SHEETS_DIR, f"{preset_id}.jpg")
+    frames_dir = os.path.join(TEXT_FRAMES_DIR, preset_id)
+    frames = []
+    if os.path.isdir(frames_dir):
+        frames = sorted(
+            os.path.join(frames_dir, fn)
+            for fn in os.listdir(frames_dir)
+            if fn.lower().endswith(".svg")
+        )
     return {
         "style_ref": ref_p if os.path.isfile(ref_p) else None,
         "asset_sheet": sheet_p if os.path.isfile(sheet_p) else None,
+        "text_frames": frames,
     }
 
 
