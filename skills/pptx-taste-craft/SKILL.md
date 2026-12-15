@@ -1,6 +1,6 @@
 ---
 name: pptx-taste-craft
-description: Create or redesign natively editable PowerPoint (.pptx) decks from scratch or via SVG round-trip for PowerPoint/WPS, using built-in 14-style assets (126 SVG icons, 84 SVG frames) and optional Nano Banana 3 visuals. Use for editable slides, reports, or courseware.
+description: Create or redesign natively editable PowerPoint (.pptx) decks from scratch or via SVG round-trip. Use for editable slides, reports, or courseware.
 metadata:
   version: "4.5.1"
   license: "MIT"
@@ -8,7 +8,7 @@ metadata:
 
 # PPTX Taste Craft (v4.5)
 
-Compose natively editable `.pptx` decks from scratch with drawing primitives, driven by a declared design brief. Keep `<SKILL_DIR>` self-contained for local `.pptx` output (no web-CSS deck layers).
+Compose natively editable `.pptx` decks with drawing primitives, driven by a declared design brief. Keep `<SKILL_DIR>` self-contained for local `.pptx` output.
 
 ## Design Contract
 
@@ -21,8 +21,13 @@ Exact tokens, palettes, copy budgets, and font portability live in [references/t
 1. **Thesis-first composition.** Derive every page's geometry from its own single thesis; split any slide carrying two theses. Give consecutive pages distinct structural signatures.
 2. **Color & contrast.** Pick **1** WCAG-verified palette from `slide_kit.PALETTES`; reserve `SEMANTIC_PAIRS` for 3–4 parallel categories.
 3. **Mode-locked scale & copy.** Honor the chosen `presenting` / `reading` type floors and copy budgets; move extended narrative into `sk.add_notes(...)` rather than shrinking below the floor.
-4. **Restrained ornament & data honesty.** Include eyebrows, badges, pills, icons, or section numbers only when they carry navigation or semantic grouping. Never fabricate illustrative numbers to justify a chart on qualitative topics, and prefer typographic/split layouts over tables for simple 2–3 item comparisons.
+4. **Restrained ornament & data honesty.** Include eyebrows, badges, pills, icons, or section numbers only when they carry navigation or semantic grouping. Ground charts in real quantitative data and express qualitative trends via timelines, split layouts, or display type; reserve tables for ≥ 4 items or multi-attribute matrices (max 1–2 per deck unless data-heavy) and use typographic/split layouts for 2–3 item comparisons.
 5. **Safe zone & brief unity.** Keep body text inside `TOKENS["text_safe_margin_x_in"]` (artwork/accent bars may bleed to `0.0 in`) and unify varied layouts through one brief (grid, spacing unit, one recurring motif).
+
+## Routes
+
+- **From scratch (default):** follow Phases 0–7 below.
+- **Edit existing `.pptx` (round-trip):** run `scripts/roundtrip_pptx.py export deck.pptx --out-dir ./svg_pages`, edit target `slide_XX.svg`, then `apply deck.pptx --svg-dir ./svg_pages --slides 2,4 --out patched.pptx` (preserves masters and untouched slides), then verify with Gate A and Gate B.
 
 ## Workflow
 
@@ -36,10 +41,10 @@ python "<SKILL_DIR>/scripts/check_env.py"
 Ask once for anything unspecified:
 - **Mode:** live projection (`presenting`) vs shareable document (`reading`)
 - **Style & length:** propose 2–3 presets from [references/nano-banana-assets.md](./references/nano-banana-assets.md) (or accept a custom style / reference image) and target page count
-- **Visuals (3 tiers):** `built-in library + Nano Banana 3` (bespoke backdrops + 84 SVG frames + 126 icons) \| `built-in offline library only` (zero AI generation — uses the 84 SVG frames + 126 local icons + native charts) \| `pure typography & native charts` (no frames/icons)
+- **Visuals (3 tiers):** `built-in library + Nano Banana 3` \| `built-in offline library only` (84 SVG frames + 126 SVG icons + native charts) \| `pure typography & native charts`
 
 ### Phase 2 — Design Brief & Page Plan
-Write a short internal brief **before** any slide code locking: **Grid**, **Type scale** (3–4 sizes), **Spacing unit**, **One motif**, **Color roles**, **Visual tier** (`restrained` / `balanced` default / `rich`), **Data & table budget** (charts only for real/user-supplied quantitative data; tables reserved for ≥ 4 items or multi-attribute matrices, max 1–2 per deck unless data-heavy), and **Page rhythm** (light ↔ dark, dense ↔ breathing, `<= 2` consecutive text-only content slides in `balanced`/`rich`).
+Lock an internal brief **before** any slide code: **Grid**, **Type scale** (3–4 sizes), **Spacing unit**, **One motif**, **Color roles**, **Visual tier** (`restrained` / `balanced` default / `rich`), **Data & table budget** (per Contract #4), and **Page rhythm** (light ↔ dark, dense ↔ breathing, `<= 2` consecutive text-only content slides in `balanced`/`rich`).
 
 Write a one-line plan per slide:
 ```text
@@ -50,14 +55,12 @@ For full-bleed slides (`cover` / `divider` / `thesis`), add `safe:<left55|right5
 **Done when:** every slide has a distinct `signature` from its immediate neighbors.
 
 ### Phase 3 — Assets & Charts
-- **Native charts first (real data only):** use `sk.add_native_chart(...)` only when quantitative series are provided or grounded in source material; express qualitative trends via timelines, split layouts, or big-type callouts instead of synthetic percentages. Reserve 300-DPI Matplotlib PNGs for complex diagrams (polar, dual-axis, maps); pass a static `.ttf/.ttc` via `FontProperties(fname=...)` (no Variable Fonts on Windows). On textured backdrops, export transparently (`fig.patch.set_alpha(0)`, `ax.patch.set_alpha(0)`, `savefig(..., dpi=300, transparent=True, bbox_inches="tight")`).
-- **Built-in 14-style library first (offline-ready):**
-  - **84 vector SVG text frames (`assets/style_library/text_frames/<preset>/`):** prioritize these for decorative text boxes via `il, it, iw, ih = sk.add_svg_frame(s, svg_path, x, y, w, h, stretch=True, backdrop_color=pal.card)` — stretch freely to match the layout and place native text inside `(il, it, iw, ih)`.
-  - **126 native vector SVG icons (`assets/style_library/icons/<preset>/icon_01..09.svg`):** place via `sk.add_svg_icon(s, svg_path, x, y, size=0.48, color=pal.primary)` — compiled directly into native PowerPoint DrawingML vector shapes (`<a:custGeom>`), crisp at any zoom and recolorable.
-- **Canonical SVG diagrams & round-trip editing:**
-  - Use `sk.add_svg_diagram(s, svg_source, l, t, w, h, palette=pal)` (backed by `scripts/svg_engine.py`) to compile custom vector diagrams/flowcharts (`<rect>`, `<circle>`, `<path>`, `<text>`) directly into native DrawingML shapes and editable textboxes.
-  - To edit specific slides of an existing `.pptx` template without disturbing its masters or untouched slides, use `scripts/roundtrip_pptx.py export deck.pptx --out-dir ./svg_pages` and `apply deck.pptx --svg-dir ./svg_pages --slides 2,4 --out patched.pptx`.
-- **Bespoke AI visuals (Nano Banana 3):** when generating custom backdrops, heroes, or theme-specific frames via `image-generator`, follow [references/nano-banana-assets.md](./references/nano-banana-assets.md) (Style Reference, prompt templates, `validate_assets.py`, `add_scrim`, `blend_artwork.py`, concurrency & fallback). If no image is needed, compose a clean typography/chart page with zero empty cavities.
+- **Charts:** use `sk.add_native_chart(...)` for standard series; reserve 300-DPI transparent Matplotlib PNGs (static `.ttf/.ttc` fonts) for complex diagrams (polar, dual-axis, maps).
+- **Built-in 14-style SVG library:**
+  - **84 SVG text frames (`assets/style_library/text_frames/<preset>/`):** place via `il, it, iw, ih = sk.add_svg_frame(s, svg_path, x, y, w, h, stretch=True, backdrop_color=pal.card)` and put native text inside `(il, it, iw, ih)`.
+  - **126 SVG icons (`assets/style_library/icons/<preset>/icon_01..09.svg`):** place via `sk.add_svg_icon(s, svg_path, x, y, size=0.48, color=pal.primary)` as native recolorable DrawingML shapes.
+- **Custom SVG diagrams:** compile `<rect>`, `<circle>`, `<path>`, `<text>` into native DrawingML shapes and editable textboxes via `sk.add_svg_diagram(s, svg_source, l, t, w, h, palette=pal)`.
+- **Bespoke AI visuals (Nano Banana 3):** follow [references/nano-banana-assets.md](./references/nano-banana-assets.md) for custom backdrops/heroes; otherwise compose a clean typography/chart page with zero empty cavities.
 
 ### Phase 4 — Compose Slides from Primitives
 Read [references/composition-playbook.md](./references/composition-playbook.md) for scale contrast and negative-space principles, and [references/api-signatures.md](./references/api-signatures.md) for full primitive signatures. Build each page in order: **skeleton (`sk.Grid()`) → text hierarchy (`estimate_text_height_in`) → optional ornament → contrast & fit check**.
@@ -76,7 +79,7 @@ x, w = g.span(1, 6)
 sk.add_textbox(s, x, 2.0, w, 1.2, "正文", font_name=pal.font_body, size_pt=18, color=pal.ink_body, palette=pal)
 sk.add_notes(s, "演讲备注")
 ```
-Use `sk.add_table(...)` (never raw `slide.shapes.add_table`) to preserve `<a:ea>` CJK + Latin font bindings.
+Use `sk.add_table(...)` (instead of raw `slide.shapes.add_table`) to preserve `<a:ea>` CJK + Latin font bindings.
 
 ### Phase 5 — Gate A: Static Lint (mandatory)
 ```powershell
