@@ -71,12 +71,5 @@ fonts ("将字体嵌入文件") or receive a companion PDF. For serif/editorial 
 
 ## 5. QA checklist
 
-**Gate A — `lint_pptx.py --strict --strict-boxes --mode <reading|presenting>`**
-- [ ] `0 error(s)` — no overflow, no text/table/chart/picture overlap, no distorted crop, nothing off-canvas.
-- [ ] Box count reviewed (a page that is a wall of rectangles gets redesigned).
-- [ ] Mode body/caption floors and speaker notes present.
-
-**Gate B — `export_slides.py --width 1600 --contact-sheet 3x2`**
-- [ ] Contact sheets audited first (≤ 4 images per turn); cover, closing and flagged pages at full res.
-- [ ] No two consecutive pages share a structural signature.
-- [ ] Each page answers its one-line job; ornament is restrained; no orphan characters.
+- **Gate A (static lint):** `0 error(s)`, box-count / copy-density / visual-pacing warnings reviewed, mode floors and speaker notes present.
+- **Gate B (visual audit):** contact sheets inspected first (`<= 4` images/turn) plus cover/closing/flagged pages at full res; consecutive pages differ in signature; ornament restrained; no orphan characters.

@@ -1,4 +1,4 @@
-# Slide Kit API Reference (v4.4)
+# Slide Kit API Reference (v4.5)
 
 The toolkit is a set of **primitives**, not layouts. Compose pages by calling these.
 Read this instead of loading `slide_kit.py` source.
@@ -114,11 +114,11 @@ hand-composed columns cannot drift past the frame.
 | `required_scrim_opacity(bg_img, text_rect, text_color, scrim_color, min_contrast=4.5, slide_size_in=None)` | Compute minimum scrim alpha over `bg_img` so `text_color` inside `text_rect` reaches `min_contrast` |
 | `detect_frame_inner_rect(img_path, alpha_thresh=32, pad_frac=0.03)` | Scan the central transparent hole of an RGBA styled frame and return normalized `(l, t, r, b)` fractions (or `None`) |
 | `add_styled_frame(slide, img_path, box_l, box_t, box_w, box_h, inset_ratio=(0.08,0.08,0.08,0.08), inset=None, max_aspect_diff=0.12, auto_inner=True, align_x="center", align_y="center", alt_text="", backdrop_color=None)` | Place a proportional RGBA styled frame (auto-detecting hollow center when `auto_inner=True`, optionally adding native `backdrop_color` behind border) and return `(inner_l, inner_t, inner_w, inner_h)` |
+| `add_svg_frame(slide, svg_path, box_l, box_t, box_w, box_h, stretch=True, dpi=240, inset=None, inset_ratio=(0.08,0.08,0.08,0.08), auto_inner=True, backdrop_color=None, alt_text="")` | Render a built-in `.svg` text frame stretched cleanly to `(box_w, box_h)` (zero distortion) and return `(inner_l, inner_t, inner_w, inner_h)` for native text |
 | `add_native_chart(slide, chart_type, categories, series_list, l, t, w, h, palette, series_colors=None, show_legend=True, mode=None, dark=False)` | Editable PowerPoint chart (`mode` inherits from the slide) |
 | `add_table(slide, headers, rows, l, t, w, h=None, palette=None, col_widths=None, mode=None, header_pt=None, cell_pt=None, zebra=True, first_col_bold=True, dark=False)` | Editable native table styled to the palette (No-Style-No-Grid + explicit cell fills), with per-cell CJK+LATIN fonts. Header defaults 17.5 pt presenting / 11.5 pt reading, body 16 / 10.8; `col_widths` must sum to `w`; `dark=True` uses the palette's dark surfaces on a dark page |
 
 `chart_type`: `"line" | "column" | "bar"`. `series_list`: `[(name, [values]), ...]`.
-`add_svg_frame(slide, svg_path, box_l, box_t, box_w, box_h, stretch=True, dpi=240, inset=None, inset_ratio=(0.08,0.08,0.08,0.08), auto_inner=True, backdrop_color=None, alt_text="")`: renders any built-in `.svg` text frame stretched cleanly to `(box_w, box_h)` and returns `(inner_l, inner_t, inner_w, inner_h)` for native text.
 Native charts stay fully editable in PowerPoint/WPS; prefer them over PNG charts.
 
 ---
@@ -137,6 +137,8 @@ Native charts stay fully editable in PowerPoint/WPS; prefer them over PNG charts
 ## 8. CLIs
 
 - Pre-flight: `python "<SKILL_DIR>/scripts/check_env.py"`
+- Slice built-in 3×3 icon sheets: `python "<SKILL_DIR>/scripts/slice_asset_sheet.py" <preset_or_path> --index <1..9> --out icon.png` (or `--all --out-dir <dir>`)
+- Vectorize 2×3 text-frame sheets: `python "<SKILL_DIR>/scripts/vectorize_text_frames.py" <input_dir> --out-dir <text_frames_dir>`
 - Asset QA / autocrop: `python "<SKILL_DIR>/scripts/validate_assets.py" <files...> --expect-rgba [--autocrop] [--kind auto|icon|styled_frame|backdrop] [--in-place] [--expect-opaque --aspect 16:9 --aspect-tol 0.035] [--json]`
 - Artwork blend/downscale: `python "<SKILL_DIR>/scripts/blend_artwork.py" <src> <dst.png> [--bg "#F7F3EB"] [--feather l,t,r,b] [--crop l,t,r,b] [--max-side 2000] [--no-color-match] [--force-color-match]`
 - Static lint: `python "<SKILL_DIR>/scripts/lint_pptx.py" <deck.pptx> --strict [--strict-boxes] --mode reading|presenting [--check-alt-text]`

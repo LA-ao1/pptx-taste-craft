@@ -18,7 +18,7 @@ Use Antigravity's built-in `image-generator` subagent (powered by Nano Banana 3,
 
 ## 2. Style Presets (14 Community-Vetted Styles + Custom)
 
-Pick **one** preset per deck (or propose 2–3 matching options in Phase 1). These 14 presets adapt popular community PPT aesthetics (NotebookLM, Nano Banana, Midjourney/Dribbble presentation libraries) to `pptx-taste-craft`'s **editable hybrid architecture** (all text/layout cues stripped so Nano Banana 3 renders pure visuals while text stays 100% native). If the user names any other custom style or supplies a reference image, override these presets directly.
+Pick **one** preset per deck (or propose 2–3 in Phase 1). Custom user styles or reference images override these directly.
 
 | Preset ID | Recommended `palette` (Surface) | CJK Display / Body Font | English `style_anchor` (paste into prompts) | Backdrop & Hollow Styled Frame Texture | Best For |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -91,5 +91,3 @@ Constraints: <negative_constraints>, zero interior fill, zero baked-in text, zer
 - **Assembly:**
   - **Logic/content slide backdrops:** pair `bg = sk.add_picture_cover(..., to_back=True)` with `sk.add_scrim(s, pal.canvas, opacity="auto", direction="full", after_shape=bg, bg_img=bg_path, text_rect=(0.65, 0.5, 12.0, 6.4), text_color=pal.ink_body)` so clean regions stay transparent (`~0`) while bright/noisy spots auto-guard WCAG 4.5:1.
   - **Styled frames:** `il, it, iw, ih = sk.add_styled_frame(s, frame_path, x, y, w, h, backdrop_color=pal.card)` (auto-detects the transparent hole and places a native `pal.card` fill behind the border), then fill text inside `(il, it, iw, ih)`.
-  - **Matplotlib diagrams on textured backdrops:** always export with `fig.patch.set_alpha(0)`, `ax.patch.set_alpha(0)`, and `fig.savefig(..., dpi=300, transparent=True, bbox_inches="tight")` so the plot floats cleanly over paper/grain backdrops without a visible opaque rectangle.
-  - **Visual pacing:** in `balanced` / `rich` tiers, avoid more than **2 consecutive text-only content slides** — interleave an RGBA hero/icon, styled frame, diagram, native chart, or styled table to keep visual rhythm balanced across the deck.
