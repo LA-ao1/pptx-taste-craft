@@ -36,7 +36,7 @@ python "<SKILL_DIR>/scripts/check_env.py"
 Ask once for anything unspecified:
 - **Mode:** live projection (`presenting`) vs shareable document (`reading`)
 - **Style & length:** propose 2–3 presets from [references/nano-banana-assets.md](./references/nano-banana-assets.md) (or accept a custom style / reference image) and target page count
-- **Visuals:** built-in library / bespoke Nano Banana 3 assets vs pure typography & native charts
+- **Visuals (3 tiers):** `built-in library + Nano Banana 3` (bespoke backdrops + 84 SVG frames + 126 icons) \| `built-in offline library only` (zero AI generation — uses the 84 SVG frames + 126 local icons + native charts) \| `pure typography & native charts` (no frames/icons)
 
 ### Phase 2 — Design Brief & Page Plan
 Write a short internal brief **before** any slide code locking: **Grid**, **Type scale** (3–4 sizes), **Spacing unit**, **One motif**, **Color roles**, **Visual tier** (`restrained` / `balanced` default / `rich`), and **Page rhythm** (light ↔ dark, dense ↔ breathing, `<= 2` consecutive text-only content slides in `balanced`/`rich`).
