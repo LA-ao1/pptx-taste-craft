@@ -756,5 +756,87 @@ class TestStyledFrame(_TmpCase):
         self.assertEqual(errs, [], f"expected 0 lint errors, got: {errs}")
 
 
+class TestSvgEngineAndRoundtrip(_TmpCase):
+    def test_all_126_svg_icons_present_and_resolved(self):
+        import slice_asset_sheet as sas
+
+        presets = [
+            "keynote_glass_3d", "editorial_swiss", "executive_minimal", "handdrawn_notebook",
+            "oriental_ink", "academic_clean", "warm_paper_flat", "dark_cyber_dash",
+            "claymorphism_3d", "isometric_tech", "chalkboard_lecture", "blueprint_engineering",
+            "bauhaus_geometric", "neo_pop_bento",
+        ]
+        total = 0
+        for pid in presets:
+            info = sas.resolve_preset_assets(pid)
+            self.assertEqual(len(info["icons"]), 9, f"expected 9 SVG icons for {pid}")
+            total += len(info["icons"])
+        self.assertEqual(total, 126)
+
+    def test_add_svg_icon_creates_native_drawingml_group(self):
+        import slice_asset_sheet as sas
+        from pptx import Presentation
+
+        icon_p = sas.resolve_preset_assets("academic_clean")["icons"][0]
+        pal = sk.get_palette("chinese_editorial")
+        prs = sk.new_presentation(palette=pal, mode="presenting")
+        s = sk.add_slide(prs, use_title_layout=False)
+        sk.set_slide_bg(s, pal.canvas)
+        grp = sk.add_svg_icon(s, icon_p, 1.0, 1.5, size=0.64, color=pal.primary, group=True, alt_text="icon_test")
+        self.assertTrue(grp.tag.endswith("grpSp"))
+        out = self.path("svg_icon_deck.pptx")
+        prs.save(out)
+        reopened = Presentation(out)
+        xml_str = reopened.slides[0]._element.xml
+        self.assertIn("custGeom", xml_str)
+        self.assertIn("grpSp", xml_str)
+
+    def test_add_svg_diagram_compiles_shapes_and_text(self):
+        from pptx import Presentation
+
+        svg_str = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">'
+            '<rect x="10" y="20" width="160" height="80" rx="12" fill="#2A6351"/>'
+            '<circle cx="280" cy="60" r="35" fill="#C45C3E"/>'
+            '<text x="90" y="65" font-size="18" fill="#FFFFFF" text-anchor="middle">节点A</text>'
+            '</svg>'
+        )
+        pal = sk.get_palette("chinese_editorial")
+        prs = sk.new_presentation(palette=pal, mode="presenting")
+        s = sk.add_slide(prs, use_title_layout=False)
+        sk.add_svg_diagram(s, svg_str, 1.0, 1.5, 6.0, 3.0, palette=pal)
+        out = self.path("svg_diagram.pptx")
+        prs.save(out)
+        reopened = Presentation(out)
+        texts = [sh.text_frame.text for sh in reopened.slides[0].shapes if sh.has_text_frame]
+        self.assertIn("节点A", texts)
+        self.assertIn("custGeom", reopened.slides[0]._element.xml)
+
+    def test_roundtrip_export_and_selective_apply(self):
+        import roundtrip_pptx as rt
+        from pptx import Presentation
+
+        base_p = self.path("base.pptx")
+        build_deck(base_p, mode="presenting")
+        svg_dir = self.path("svg_pages")
+        exported = rt.export_pptx_to_svg(base_p, svg_dir)
+        self.assertEqual(len(exported), 2)
+
+        # Modify slide 2 SVG text, leave slide 1 untouched
+        s2_svg = exported[1]
+        txt = open(s2_svg, encoding="utf-8").read()
+        txt = txt.replace("第二页", "已往返更新的第二页")
+        with open(s2_svg, "w", encoding="utf-8") as f:
+            f.write(txt)
+
+        patched_p = self.path("patched.pptx")
+        rt.roundtrip_svg_to_pptx(base_p, svg_dir, patched_p, slides=[2])
+        reopened = Presentation(patched_p)
+        s1_texts = [sh.text_frame.text for sh in reopened.slides[0].shapes if sh.has_text_frame]
+        s2_texts = [sh.text_frame.text for sh in reopened.slides[1].shapes if sh.has_text_frame]
+        self.assertTrue(any("测试标题" in t for t in s1_texts))
+        self.assertTrue(any("已往返更新的第二页" in t for t in s2_texts))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

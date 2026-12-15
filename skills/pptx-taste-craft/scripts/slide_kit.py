@@ -1448,3 +1448,33 @@ class Grid:
         return n * self.col_w + (n - 1) * self.gutter
 
 
+def add_svg_icon(slide, svg_path, l, t, size=0.48, w=None, h=None,
+                 color=None, group=True, alt_text=""):
+    """Place an SVG icon as native PowerPoint DrawingML vector shapes (`<a:custGeom>`).
+
+    Unlike bitmap PNG icons, native vector icons stay crisp at any zoom level and
+    can be recolored via `color` (hex string or RGBColor) or directly inside PowerPoint/WPS.
+    """
+    from svg_engine import _parse_color, render_svg_to_slide
+
+    box_w = w if w is not None else size
+    box_h = h if h is not None else size
+    col = _parse_color(color) if isinstance(color, str) else color
+    return render_svg_to_slide(
+        slide, svg_path, l, t, box_w, box_h,
+        preserve_aspect=True, color_override=col, group=group, alt_text=alt_text,
+    )
+
+
+def add_svg_diagram(slide, svg_source, l=0.0, t=0.0, w=13.333, h=7.5,
+                    preserve_aspect=True, palette=None, group=False, alt_text=""):
+    """Compile a restricted canonical SVG diagram or layout into native PowerPoint shapes."""
+    from svg_engine import render_svg_to_slide
+
+    return render_svg_to_slide(
+        slide, svg_source, l, t, w, h,
+        preserve_aspect=preserve_aspect, palette=palette, group=group, alt_text=alt_text,
+    )
+
+
+

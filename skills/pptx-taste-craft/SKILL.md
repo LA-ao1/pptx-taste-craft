@@ -1,6 +1,6 @@
 ---
 name: pptx-taste-craft
-description: Create or redesign natively editable PowerPoint (.pptx) decks from scratch for PowerPoint/WPS, using built-in 14-style assets (126 icons, 84 SVG frames) and optional Nano Banana 3 visuals. Use for editable slides, reports, or courseware.
+description: Create or redesign natively editable PowerPoint (.pptx) decks from scratch or via SVG round-trip for PowerPoint/WPS, using built-in 14-style assets (126 SVG icons, 84 SVG frames) and optional Nano Banana 3 visuals. Use for editable slides, reports, or courseware.
 metadata:
   version: "4.5.1"
   license: "MIT"
@@ -21,7 +21,7 @@ Exact tokens, palettes, copy budgets, and font portability live in [references/t
 1. **Thesis-first composition.** Derive every page's geometry from its own single thesis; split any slide carrying two theses. Give consecutive pages distinct structural signatures.
 2. **Color & contrast.** Pick **1** WCAG-verified palette from `slide_kit.PALETTES`; reserve `SEMANTIC_PAIRS` for 3–4 parallel categories.
 3. **Mode-locked scale & copy.** Honor the chosen `presenting` / `reading` type floors and copy budgets; move extended narrative into `sk.add_notes(...)` rather than shrinking below the floor.
-4. **Restrained ornament.** Include eyebrows, badges, pills, or section numbers only when they carry navigation or compact metadata.
+4. **Restrained ornament & data honesty.** Include eyebrows, badges, pills, icons, or section numbers only when they carry navigation or semantic grouping. Never fabricate illustrative numbers to justify a chart on qualitative topics, and prefer typographic/split layouts over tables for simple 2–3 item comparisons.
 5. **Safe zone & brief unity.** Keep body text inside `TOKENS["text_safe_margin_x_in"]` (artwork/accent bars may bleed to `0.0 in`) and unify varied layouts through one brief (grid, spacing unit, one recurring motif).
 
 ## Workflow
@@ -39,7 +39,7 @@ Ask once for anything unspecified:
 - **Visuals (3 tiers):** `built-in library + Nano Banana 3` (bespoke backdrops + 84 SVG frames + 126 icons) \| `built-in offline library only` (zero AI generation — uses the 84 SVG frames + 126 local icons + native charts) \| `pure typography & native charts` (no frames/icons)
 
 ### Phase 2 — Design Brief & Page Plan
-Write a short internal brief **before** any slide code locking: **Grid**, **Type scale** (3–4 sizes), **Spacing unit**, **One motif**, **Color roles**, **Visual tier** (`restrained` / `balanced` default / `rich`), and **Page rhythm** (light ↔ dark, dense ↔ breathing, `<= 2` consecutive text-only content slides in `balanced`/`rich`).
+Write a short internal brief **before** any slide code locking: **Grid**, **Type scale** (3–4 sizes), **Spacing unit**, **One motif**, **Color roles**, **Visual tier** (`restrained` / `balanced` default / `rich`), **Data & table budget** (charts only for real/user-supplied quantitative data; tables reserved for ≥ 4 items or multi-attribute matrices, max 1–2 per deck unless data-heavy), and **Page rhythm** (light ↔ dark, dense ↔ breathing, `<= 2` consecutive text-only content slides in `balanced`/`rich`).
 
 Write a one-line plan per slide:
 ```text
@@ -50,10 +50,13 @@ For full-bleed slides (`cover` / `divider` / `thesis`), add `safe:<left55|right5
 **Done when:** every slide has a distinct `signature` from its immediate neighbors.
 
 ### Phase 3 — Assets & Charts
-- **Native charts first:** use `sk.add_native_chart(...)`. Reserve 300-DPI Matplotlib PNGs for complex diagrams (polar, dual-axis, maps); pass a static `.ttf/.ttc` via `FontProperties(fname=...)` (no Variable Fonts on Windows). On textured backdrops, export transparently (`fig.patch.set_alpha(0)`, `ax.patch.set_alpha(0)`, `savefig(..., dpi=300, transparent=True, bbox_inches="tight")`).
+- **Native charts first (real data only):** use `sk.add_native_chart(...)` only when quantitative series are provided or grounded in source material; express qualitative trends via timelines, split layouts, or big-type callouts instead of synthetic percentages. Reserve 300-DPI Matplotlib PNGs for complex diagrams (polar, dual-axis, maps); pass a static `.ttf/.ttc` via `FontProperties(fname=...)` (no Variable Fonts on Windows). On textured backdrops, export transparently (`fig.patch.set_alpha(0)`, `ax.patch.set_alpha(0)`, `savefig(..., dpi=300, transparent=True, bbox_inches="tight")`).
 - **Built-in 14-style library first (offline-ready):**
   - **84 vector SVG text frames (`assets/style_library/text_frames/<preset>/`):** prioritize these for decorative text boxes via `il, it, iw, ih = sk.add_svg_frame(s, svg_path, x, y, w, h, stretch=True, backdrop_color=pal.card)` — stretch freely to match the layout and place native text inside `(il, it, iw, ih)`.
-  - **126 reusable icons (`assets/style_library/asset_sheets/<preset>.jpg`):** slice locally into transparent RGBA PNGs with `scripts/slice_asset_sheet.py`.
+  - **126 native vector SVG icons (`assets/style_library/icons/<preset>/icon_01..09.svg`):** place via `sk.add_svg_icon(s, svg_path, x, y, size=0.48, color=pal.primary)` — compiled directly into native PowerPoint DrawingML vector shapes (`<a:custGeom>`), crisp at any zoom and recolorable (legacy raster sheets remain in `asset_sheets/<preset>.jpg`).
+- **Canonical SVG diagrams & round-trip editing:**
+  - Use `sk.add_svg_diagram(s, svg_source, l, t, w, h, palette=pal)` (backed by `scripts/svg_engine.py`) to compile custom vector diagrams/flowcharts (`<rect>`, `<circle>`, `<path>`, `<text>`) directly into native DrawingML shapes and editable textboxes.
+  - To edit specific slides of an existing `.pptx` template without disturbing its masters or untouched slides, use `scripts/roundtrip_pptx.py export deck.pptx --out-dir ./svg_pages` and `apply deck.pptx --svg-dir ./svg_pages --slides 2,4 --out patched.pptx`.
 - **Bespoke AI visuals (Nano Banana 3):** when generating custom backdrops, heroes, or theme-specific frames via `image-generator`, follow [references/nano-banana-assets.md](./references/nano-banana-assets.md) (Style Reference, prompt templates, `validate_assets.py`, `add_scrim`, `blend_artwork.py`, concurrency & fallback). If no image is needed, compose a clean typography/chart page with zero empty cavities.
 
 ### Phase 4 — Compose Slides from Primitives
